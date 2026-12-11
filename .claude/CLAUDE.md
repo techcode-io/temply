@@ -79,7 +79,7 @@ temply/
 uv sync                    # Install dependencies
 uv run poe env:configure   # Install pre-commit hooks
 uv run poe fmt             # Sort imports and format (ruff)
-uv run poe lint            # ruff check src tests scripts + ruff format --check
+uv run poe lint            # ruff check + ruff format --check + ty check (src tests scripts)
 uv run poe test            # pytest
 uv run poe build           # PyInstaller bundle in dist/temply + dist/temply-<version>-<os>-<arch>.tar.gz
 uv run poe package:deb     # Linux only, nfpm in a docker/podman container
@@ -100,6 +100,7 @@ Release tasks (`release:pre`, `release`, `release:post`) are meant to run from t
 
 - Use absolute package imports (`from temply.loaders import ...`); relative imports are banned by ruff (`TID252`).
 - Ruff uses its default rules plus `TID252` (see `[tool.ruff.lint]` in `pyproject.toml`).
+- `ty` type-checks `src`, `tests` and `scripts` as part of `poe lint` (and so in CI).
 - Type hints on public functions; `Loader.load()` returns `dict[str, Any]`.
 - Pre-commit runs ruff check, ruff format, LF line endings and gitlint. Commit titles must start with
   `build|ci|docs|feat|fix|perf|refactor|test|chore|release` and stay within 80 characters (see `.gitlint`).

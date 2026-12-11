@@ -69,6 +69,6 @@ def get_environment(ctx: Context, prefix: str = "") -> Iterator[tuple[str, Any]]
         generator with all environment variables with a prefix.
     """
     # Skip callables to hide jinja globals (range, lipsum, ...)
-    for key, value in sorted(ctx.items()):
+    for key, value in sorted(ctx.get_all().items()):
         if not callable(value) and key.startswith(prefix):
             yield key[len(prefix) :], value
