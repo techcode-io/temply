@@ -1,9 +1,7 @@
-import os
 import sys
 
-from sh import Command
-
-from scripts.utils import Constants, fatal, normalized_arch, project_version, require
+from scripts.binds import PyInstaller, Tar, Temply
+from scripts.utils import Constants, fatal, normalized_arch, project_version
 
 SMOKE_TEMPLATE = (
     "{{ (JSON_VAR | from_json).a | to_json }}\n"
@@ -20,23 +18,13 @@ def run() -> None:
     arch = normalized_arch()
 
     # Build standalone bundle
-    pyinstaller = require("pyinstaller")
-    pyinstaller(
-        "--noconfirm",
-        Constants.PYINSTALLER_SPEC_PATH.as_posix(),
-        _out=sys.stdout,
-        _err=sys.stderr,
-    )
+    PyInstaller().build(Constants.PYINSTALLER_SPEC_PATH)
 
     # Check temply bundle is working, including modules only loaded when rendering
     bundle_path = Constants.DIST_PATH / "temply"
-    temply = Command(str(bundle_path / "temply"))
-    temply("--version", _out=sys.stdout, _err=sys.stderr)
-    rendering = temply(
-        _in=SMOKE_TEMPLATE,
-        _env={"PATH": os.environ.get("PATH", ""), **SMOKE_ENV},
-        _err=sys.stderr,
-    )
+    temply = Temply(bundle_path / "temply")
+    temply.version()
+    rendering = temply.render(SMOKE_TEMPLATE, SMOKE_ENV)
     if rendering != SMOKE_EXPECTED:
         fatal(
             f"Bundle rendering mismatch:\nexpected: {SMOKE_EXPECTED!r}\n"
@@ -47,5 +35,5 @@ def run() -> None:
     tarball_path = (
         Constants.DIST_PATH / f"temply-{version}-{sys.platform}-{arch}.tar.gz"
     )
-    require("tar")("-C", bundle_path, "-czf", tarball_path, "./")
+    Tar().create_archive(tarball_path, bundle_path)
     print(f"Created {tarball_path}")

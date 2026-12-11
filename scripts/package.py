@@ -1,10 +1,9 @@
 import os
-import sys
 from pathlib import Path
 
+from scripts.binds import ContainerBackend
 from scripts.utils import (
     Constants,
-    container_backend,
     normalized_arch,
     project_version,
 )
@@ -17,10 +16,10 @@ def build_package(pkg: str) -> None:
     version = project_version()
     print(f"Building {pkg} {arch} package...")
 
-    backend, cmd, env = container_backend()
-    args = ["run", "--rm", "-v", f"{Path.cwd()}:/src", "-w", "/src"]
+    backend = ContainerBackend.detect()
+    args = ["--rm", "-v", f"{Path.cwd()}:/src", "-w", "/src"]
     # Rootless podman already maps the container root to the current user
-    if backend == "docker":
+    if backend.name == "docker":
         args.extend(["--user", f"{os.getuid()}:{os.getgid()}"])
     args.extend(["-e", f"ARCH={arch}", "-e", f"VERSION={version}"])
     args.extend(
@@ -35,7 +34,7 @@ def build_package(pkg: str) -> None:
             pkg,
         ]
     )
-    cmd(*args, _out=sys.stdout, _err=sys.stderr, _env=env)
+    backend.run(*args)
 
 
 def deb() -> None:
