@@ -1,11 +1,11 @@
 import os
 import re
-import sys
 from pathlib import Path
 
-from sh import ErrorReturnCode
+from proclet import ErrorReturnCode
 
-from scripts.utils import Constants, fatal, project_version, require
+from scripts.binds import Gh, Git, Uv
+from scripts.utils import Constants, fatal, project_version
 
 RELEASE_VERSION_PATTERN = r"\d+\.\d+\.\d+"
 NEXT_VERSION_PATTERN = r"\d+\.\d+\.\d+-dev"
@@ -46,8 +46,7 @@ def __set_version(version: str) -> list[Path]:
     __update_file_version(Constants.PYPROJECT_PATH, version)
 
     # Refresh the lockfile which embeds the project version
-    env = {k: v for k, v in os.environ.items() if k not in ("UV_FROZEN", "UV_LOCKED")}
-    require("uv")("lock", _env=env, _out=sys.stdout, _err=sys.stderr)
+    Uv().lock()
 
     return [
         Constants.TEMPLY_INIT_PATH,
@@ -66,24 +65,16 @@ def __read_version(env_var: str, pattern: str, example: str) -> str:
 
 
 def __bump_and_open_pr(version: str, branch_name: str, message: str) -> None:
-    git = require("git")
-    git("checkout", "-b", branch_name, _out=sys.stdout, _err=sys.stderr)
+    git = Git()
+    gh = Gh()
+    git.checkout_new_branch(branch_name)
 
     files = __set_version(version)
 
-    git("add", *files, _out=sys.stdout, _err=sys.stderr)
-    git("commit", "-m", message, "--no-verify", _out=sys.stdout, _err=sys.stderr)
-    git("push", "origin", branch_name, _out=sys.stdout, _err=sys.stderr)
-
-    require("gh")(
-        "pr",
-        "create",
-        "--fill",
-        "--base=main",
-        f"--head={branch_name}",
-        _out=sys.stdout,
-        _err=sys.stderr,
-    )
+    git.add(*files)
+    git.commit(message)
+    git.push(branch_name)
+    gh.create_pr(head=branch_name)
 
 
 def pre() -> None:
@@ -106,36 +97,27 @@ def run() -> None:
         )
 
     # Create the release tag
-    git = require("git")
+    git = Git()
+    gh = Gh()
     try:
-        git("tag", release_version, _out=sys.stdout, _err=sys.stderr)
+        git.tag(release_version)
     except ErrorReturnCode as err:
         fatal(f"Unable to create the tag `{release_version}`.", err)
     try:
-        git("push", "origin", release_version, _out=sys.stdout, _err=sys.stderr)
+        git.push(release_version)
     except ErrorReturnCode as err:
-        git("tag", "-d", release_version, _out=sys.stdout, _err=sys.stderr)
+        git.delete_tag(release_version)
         fatal(f"Unable to push the tag `{release_version}`.", err)
 
     # Create the release
     assets = sorted(
-        file.absolute().as_posix()
+        file.absolute()
         for file in Constants.DIST_PATH.glob("temply*")
         if file.is_file()
     )
     if not assets:
         fatal(f"No release assets found in `{Constants.DIST_PATH}`.")
-    require("gh")(
-        "release",
-        "create",
-        "--generate-notes",
-        "--latest",
-        f"--title=temply v{release_version}",
-        release_version,
-        *assets,
-        _out=sys.stdout,
-        _err=sys.stderr,
-    )
+    gh.create_release(release_version, f"temply v{release_version}", assets)
 
 
 def post() -> None:

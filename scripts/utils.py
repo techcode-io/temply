@@ -1,11 +1,8 @@
-import os
 import platform
 import sys
 import tomllib
 from pathlib import Path
 from typing import Final, NoReturn
-
-from sh import Command, CommandNotFound
 
 
 class Constants:
@@ -26,21 +23,6 @@ def fatal(msg: str, err: Exception | None = None) -> NoReturn:
     if err:
         print(err, file=sys.stderr)
     sys.exit(1)
-
-
-def require(name: str) -> Command:
-    """
-    Resolve a command or die.
-    Args:
-        name: command name.
-
-    Returns:
-        the resolved command.
-    """
-    try:
-        return Command(name)
-    except CommandNotFound:
-        fatal(f"`{name}` isn't installed")
 
 
 def project_version() -> str:
@@ -65,22 +47,3 @@ def normalized_arch() -> str:
     if arch not in Constants.SUPPORTED_ARCHS:
         fatal(f"Unsupported architecture `{arch}`")
     return arch
-
-
-def container_backend() -> tuple[str, Command, dict[str, str]]:
-    """
-    Detect a container backend, either docker or podman.
-
-    Returns:
-        the backend name, its command and the environment to use.
-    """
-    env = os.environ.copy()
-    for backend in ("docker", "podman"):
-        try:
-            cmd = Command(backend)
-        except CommandNotFound:
-            continue
-        if backend == "podman":
-            env["BUILDAH_FORMAT"] = "docker"
-        return backend, cmd, env
-    fatal("Unable to find a suitable container backend: docker or podman")

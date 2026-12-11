@@ -213,6 +213,15 @@ wheels = [
 ]
 
 [[package]]
+name = "proclet"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/94/19/4be32dd865995a4c62b1446fb448c0f85400028d709ab3dc96531a87395d/proclet-0.2.0.tar.gz", hash = "sha256:955efcda89d00d1829e274bfbe7895a1a50cb3c700cc17a56e7b383c84e79b8c", size = 29219, upload-time = "2026-12-10T19:07:47.142Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/45/95/fe168b8d620211821e41e5148e59651529a6f962708345b6d24819d71ca3/proclet-0.2.0-py3-none-any.whl", hash = "sha256:ae0fb981ca88d55570de95e3bb84c6c4978c5fbbc33c62666a9496db61d589c9", size = 28983, upload-time = "2026-12-10T19:07:45.98Z" },
+]
+
+[[package]]
 name = "pygments"
 version = "2.20.0"
 source = { registry = "https://pypi.org/simple" }
@@ -361,15 +370,6 @@ wheels = [
 ]
 
 [[package]]
-name = "sh"
-version = "2.4.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/e9/c8/137093889a8b8c9a66c9b46079cf2a0e155a8be027df212a4041e3b7b09c/sh-2.4.0.tar.gz", hash = "sha256:a250aef68509ed93419c9a1d90b0647cd5cbe26107ba94d3717ef5b6d595ffd9", size = 136950, upload-time = "2026-07-25T21:44:42.705Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/23/dd/6b9aceecddbb3df894003d6a5005bd90bce3cf4743c28c406ebecc8d80f6/sh-2.4.0-py3-none-any.whl", hash = "sha256:98eba32eeb5ecdd310668737d7461e668afc42b273550d0bc198a1c5c2b1ab36", size = 48619, upload-time = "2026-07-25T21:44:41.216Z" },
-]
-
-[[package]]
 name = "temply"
 version = "0.8.3.dev0"
 source = { editable = "." }
@@ -383,10 +383,10 @@ dependencies = [
 dev = [
     { name = "poethepoet" },
     { name = "pre-commit" },
+    { name = "proclet" },
     { name = "pyinstaller" },
     { name = "pytest" },
     { name = "ruff" },
-    { name = "sh" },
     { name = "ty" },
 ]
 
@@ -401,10 +401,10 @@ requires-dist = [
 dev = [
     { name = "poethepoet", specifier = ">=0.49.0" },
     { name = "pre-commit", specifier = ">=4.7.0" },
+    { name = "proclet", specifier = ">=0.2.0" },
     { name = "pyinstaller", specifier = ">=6.22.3" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.6" },
-    { name = "sh", specifier = ">=2.4.0" },
     { name = "ty", specifier = ">=1.4.0" },
 ]
 
