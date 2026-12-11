@@ -40,6 +40,7 @@ dev = [
     "pytest>=9.2.0", # MIT
     "ruff>=0.17.6", # MIT
     "sh>=2.4.0", # MIT
+    "ty>=1.4.0", # MIT
 ]
 
 [tool.poe.tasks."env:configure"]
@@ -71,6 +72,7 @@ help = "Lint code project."
 sequence = [
     { cmd = "ruff check src tests scripts" },
     { cmd = "ruff format --check" },
+    { cmd = "ty check src tests scripts" },
 ]
 
 [tool.poe.tasks.fmt]

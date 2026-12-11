@@ -30,7 +30,7 @@ def run() -> None:
 
     # Check temply bundle is working, including modules only loaded when rendering
     bundle_path = Constants.DIST_PATH / "temply"
-    temply = Command(bundle_path / "temply")
+    temply = Command(str(bundle_path / "temply"))
     temply("--version", _out=sys.stdout, _err=sys.stderr)
     rendering = temply(
         _in=SMOKE_TEMPLATE,

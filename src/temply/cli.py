@@ -96,7 +96,8 @@ def main(
             "toyaml": to_yaml,
         }
     )
-    env.globals["environment"] = get_environment
+    # jinja2 leaves `globals` unannotated, so its type is inferred from the default namespace
+    env.globals["environment"] = get_environment  # ty: ignore[invalid-assignment]
 
     # Compute env (later loaders override earlier ones)
     loaders: list[Loader] = [EnvLoader()]
